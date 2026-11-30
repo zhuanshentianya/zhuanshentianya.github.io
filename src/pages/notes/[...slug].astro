@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import NotesLayout from '../../layouts/NotesLayout.astro';
+
+export async function getStaticPaths() {
+	const all = await getCollection('notes');
+	const ordered = all
+		.filter((e) => e.data.kind !== 'index')
+		.sort((a, b) => {
+			if (a.data.kind !== b.data.kind) return a.data.kind === 'chapter' ? -1 : 1;
+			return a.data.order - b.data.order;
+		});
+
+	const entries = ordered.map((e) => ({
+		slug: e.id,
+		title: e.data.title,
+		order: e.data.order,
+		kind: e.data.kind as 'chapter' | 'appendix' | 'index',
+		status: e.data.status,
+	}));
+
+	return ordered.map((entry, i) => ({
+		params: { slug: entry.id },
+		props: {
+			entry,
+			entries,
+			prev: i > 0 ? entries[i - 1] : undefined,
+			next: i < entries.length - 1 ? entries[i + 1] : undefined,
+		},
+	}));
+}
+
+const { entry, entries, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<NotesLayout
+	title={entry.data.title}
+	pages={entry.data.pages}
+	status={entry.data.status}
+	entries={entries}
+	currentSlug={entry.id}
+	headings={headings}
+	prev={prev}
+	next={next}
+>
+	<Content />
+</NotesLayout>

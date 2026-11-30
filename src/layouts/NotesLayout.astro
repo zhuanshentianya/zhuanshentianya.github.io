@@ -1,0 +1,522 @@
+---
+import Layout from './Layout.astro';
+import 'katex/dist/katex.min.css';
+
+interface Entry {
+	slug: string;
+	title: string;
+	order: number;
+	kind: 'chapter' | 'appendix' | 'index';
+	status: 'skeleton' | 'draft' | 'done';
+}
+
+interface Props {
+	title: string;
+	pages: string;
+	status: 'skeleton' | 'draft' | 'done';
+	entries: Entry[];
+	currentSlug: string;
+	headings?: { depth: number; slug: string; text: string }[];
+	prev?: Entry;
+	next?: Entry;
+}
+
+const { title, pages, status, entries, currentSlug, headings = [], prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+const chapters = entries.filter((e) => e.kind === 'chapter');
+const appendices = entries.filter((e) => e.kind === 'appendix');
+
+const statusLabel = { skeleton: '骨架', draft: '草稿', done: '已完成' } as const;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Layout>
+	<div class="shell">
+		<aside class="side">
+			<a class="crumb" href={`${base}/`}>← 返回主页</a>
+			<p class="side-title">流匹配与扩散模型</p>
+			<p class="side-sub">MIT 6.S184 学习笔记</p>
+
+			<nav aria-label="笔记目录">
+				<p class="group">正文</p>
+				<ol>
+					{chapters.map((entry) => (
+						<li class:list={[{ current: entry.slug === currentSlug }]}>
+							<a href={`${base}/notes/${entry.slug}/`}>
+								<span class="num">{entry.order}</span>
+								<span>{entry.title}</span>
+							</a>
+						</li>
+					))}
+				</ol>
+				{appendices.length > 0 && (
+					<>
+						<p class="group">附录</p>
+						<ol>
+							{appendices.map((entry) => (
+								<li class:list={[{ current: entry.slug === currentSlug }]}>
+									<a href={`${base}/notes/${entry.slug}/`}>
+										<span class="num">A</span>
+										<span>{entry.title}</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</>
+				)}
+			</nav>
+
+			{toc.length > 1 && (
+				<nav class="toc" aria-label="本页目录">
+					<p class="group">本页</p>
+					<ul>
+						{toc.map((h) => (
+							<li class:list={['lvl' + h.depth]}>
+								<a href={`#${h.slug}`}>{h.text}</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			)}
+		</aside>
+
+		<article class="doc">
+			<p class="meta">
+				<span>{pages}</span>
+				<span class="sep">·</span>
+				<span class="badge" data-status={status}>{statusLabel[status]}</span>
+			</p>
+			<h1>{title}</h1>
+
+			<div class="prose">
+				<slot />
+			</div>
+
+			<nav class="pager" aria-label="上下章">
+				{prev ? <a class="pager-link" href={`${base}/notes/${prev.slug}/`}>
+					<span class="dir">上一章</span>
+					<span>{prev.title}</span>
+				</a> : <span />}
+				{next && (
+					<a class="pager-link next" href={`${base}/notes/${next.slug}/`}>
+						<span class="dir">下一章</span>
+						<span>{next.title}</span>
+					</a>
+				)}
+			</nav>
+		</article>
+	</div>
+</Layout>
+
+<style>
+	.shell {
+		display: grid;
+		grid-template-columns: 236px minmax(0, 1fr);
+		gap: 56px;
+		max-width: 1080px;
+		margin: 0 auto;
+		padding: 64px 24px 96px;
+	}
+
+	/* ——— 侧栏 ——— */
+
+	.side {
+		position: sticky;
+		top: 32px;
+		align-self: start;
+		max-height: calc(100vh - 64px);
+		overflow-y: auto;
+		padding-right: 4px;
+		font-size: 14px;
+	}
+
+	.crumb {
+		display: inline-block;
+		margin-bottom: 20px;
+		color: var(--muted);
+		font-size: 13.5px;
+		font-weight: 600;
+	}
+
+	.crumb:hover {
+		color: var(--accent);
+	}
+
+	.side-title {
+		margin: 0;
+		font-size: 16px;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+	}
+
+	.side-sub {
+		margin: 2px 0 22px;
+		color: var(--muted);
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+
+	.group {
+		margin: 18px 0 8px;
+		color: #7b8395;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+	}
+
+	.side ol,
+	.side .toc ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.side ol li a {
+		display: flex;
+		gap: 9px;
+		padding: 5px 8px 5px 6px;
+		color: #3a4152;
+		font-weight: 600;
+		line-height: 1.45;
+		border-radius: 8px;
+		transition: background 0.15s ease, color 0.15s ease;
+	}
+
+	.side ol li a:hover {
+		background: rgb(255 255 255 / 60%);
+		color: var(--accent);
+	}
+
+	.side ol li.current a {
+		color: var(--accent);
+		background: rgb(255 255 255 / 78%);
+		box-shadow: 0 1px 3px rgb(31 41 90 / 8%), inset 0 1px 0 rgb(255 255 255 / 90%);
+	}
+
+	.num {
+		flex: none;
+		min-width: 1.1em;
+		color: #9aa2b3;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.toc {
+		margin-top: 26px;
+		padding-top: 2px;
+		border-top: 1px solid var(--line);
+	}
+
+	.toc li a {
+		display: block;
+		padding: 3px 0 3px 8px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.45;
+		border-left: 2px solid transparent;
+	}
+
+	.toc li.lvl3 a {
+		padding-left: 20px;
+		font-size: 12.5px;
+	}
+
+	.toc li a:hover {
+		color: var(--accent);
+		border-left-color: var(--accent);
+	}
+
+	/* ——— 正文 ——— */
+
+	.doc {
+		min-width: 0;
+	}
+
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 10px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.sep {
+		color: rgb(23 30 59 / 22%);
+	}
+
+	.badge {
+		padding: 1px 9px;
+		border: 1px solid rgb(23 30 59 / 9%);
+		border-radius: 999px;
+		font-size: 12px;
+	}
+
+	.badge[data-status='done'] {
+		color: #1f7a54;
+		background: rgb(220 248 235 / 70%);
+		border-color: rgb(31 122 84 / 18%);
+	}
+
+	.badge[data-status='draft'] {
+		color: #8a5b12;
+		background: rgb(255 244 219 / 70%);
+		border-color: rgb(138 91 18 / 18%);
+	}
+
+	.doc h1 {
+		margin: 0 0 30px;
+		font-size: clamp(28px, 4vw, 34px);
+		font-weight: 800;
+		letter-spacing: -0.018em;
+		line-height: 1.2;
+		text-wrap: balance;
+	}
+
+	/* ——— 上下章 ——— */
+
+	.pager {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 56px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+	}
+
+	.pager-link {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		max-width: 48%;
+		color: var(--fg);
+		font-size: 14.5px;
+		font-weight: 700;
+	}
+
+	.pager-link.next {
+		margin-left: auto;
+		align-items: flex-end;
+		text-align: right;
+	}
+
+	.pager-link:hover {
+		color: var(--accent);
+	}
+
+	.dir {
+		color: var(--muted);
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	@media (max-width: 860px) {
+		.shell {
+			grid-template-columns: 1fr;
+			gap: 28px;
+			padding: 40px 20px 64px;
+		}
+
+		.side {
+			position: static;
+			max-height: none;
+			padding-bottom: 20px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.side .toc {
+			display: none;
+		}
+	}
+</style>
+
+<style is:global>
+	.prose {
+		font-size: 16px;
+		line-height: 1.75;
+		color: #232834;
+	}
+
+	.prose > *:first-child {
+		margin-top: 0;
+	}
+
+	.prose h2 {
+		margin: 44px 0 14px;
+		padding-top: 6px;
+		color: #1b1e27;
+		font-size: 21px;
+		font-weight: 800;
+		letter-spacing: -0.012em;
+		line-height: 1.35;
+	}
+
+	.prose h2::before {
+		content: '';
+		display: block;
+		width: 34px;
+		height: 3px;
+		margin-bottom: 14px;
+		background: linear-gradient(90deg, #4b5cf6, #8f7bff);
+		border-radius: 2px;
+	}
+
+	.prose h3 {
+		margin: 30px 0 10px;
+		color: #232834;
+		font-size: 17px;
+		font-weight: 700;
+	}
+
+	.prose h4 {
+		margin: 22px 0 8px;
+		color: #3a4152;
+		font-size: 15px;
+		font-weight: 700;
+	}
+
+	.prose p {
+		margin: 0 0 14px;
+		text-wrap: pretty;
+	}
+
+	.prose ul,
+	.prose ol {
+		margin: 0 0 16px;
+		padding-left: 22px;
+	}
+
+	.prose li {
+		margin: 5px 0;
+	}
+
+	.prose li::marker {
+		color: #8e96a8;
+	}
+
+	.prose strong {
+		font-weight: 700;
+		color: #191d26;
+	}
+
+	.prose a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: rgb(75 92 246 / 30%);
+		text-underline-offset: 3px;
+	}
+
+	.prose a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.prose hr {
+		margin: 34px 0;
+		border: 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.prose code {
+		padding: 1px 6px;
+		font-size: 0.88em;
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+		background: rgb(23 30 59 / 5%);
+		border-radius: 6px;
+	}
+
+	.prose pre {
+		margin: 0 0 18px;
+		padding: 14px 16px;
+		overflow-x: auto;
+		background: rgb(23 30 59 / 92%);
+		border-radius: 12px;
+		font-size: 13.5px;
+		line-height: 1.6;
+	}
+
+	.prose pre code {
+		padding: 0;
+		color: #e8ebf5;
+		background: none;
+	}
+
+	.prose blockquote {
+		margin: 0 0 18px;
+		padding: 12px 16px;
+		color: #4a5262;
+		background: rgb(255 255 255 / 55%);
+		border: 1px solid rgb(255 255 255 / 70%);
+		border-left: 3px solid #b9c2ff;
+		border-radius: 10px;
+	}
+
+	.prose blockquote p:last-child {
+		margin-bottom: 0;
+	}
+
+	.prose table {
+		width: 100%;
+		margin: 0 0 18px;
+		border-collapse: collapse;
+		font-size: 14.5px;
+	}
+
+	.prose th,
+	.prose td {
+		padding: 8px 10px;
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.prose th {
+		color: #5c6474;
+		font-size: 12.5px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.prose tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	/* 公式 */
+
+	.prose .katex-display {
+		margin: 20px 0;
+		padding: 4px 0;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	.prose .katex {
+		font-size: 1.04em;
+	}
+
+	/* 骨架里的待写标记 */
+
+	.prose .todo {
+		display: block;
+		margin: 0 0 16px;
+		padding: 12px 14px;
+		color: #6a5a2e;
+		font-size: 14px;
+		line-height: 1.6;
+		background: rgb(255 250 232 / 70%);
+		border: 1px dashed rgb(184 152 66 / 45%);
+		border-radius: 10px;
+	}
+
+	.prose .todo::before {
+		content: 'TODO  ';
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: #a07c22;
+	}
+</style>

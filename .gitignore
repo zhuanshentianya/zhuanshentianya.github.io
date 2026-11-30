@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# 讲义原文抽取（版权内容，仅本地参考，不随站点发布）
+materials/source/
