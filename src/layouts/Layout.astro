@@ -1,23 +1,90 @@
+---
+import { profile, siteDescription } from '../data/profile';
+
+const title = `${profile.name} — ${profile.role}`;
+// 站点部署在 project page 子路径下，静态资源必须带 base 前缀
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const faviconHref = `${base}/favicon.svg`;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={siteDescription} />
+		<meta name="theme-color" content="#ffffff" />
+		<link rel="icon" type="image/svg+xml" href={faviconHref} />
+		<meta property="og:type" content="profile" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={siteDescription} />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<slot name="head" />
 	</head>
 	<body>
 		<slot />
 	</body>
 </html>
 
-<style>
-	html,
+<style is:global>
+	:root {
+		--bg: #ffffff;
+		--fg: #14161a;
+		--muted: #616772;
+		--line: #e6e8ec;
+		--accent: #2455e6;
+		--radius: 12px;
+		--measure: 672px;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+
 	body {
 		margin: 0;
-		width: 100%;
-		height: 100%;
+		background: var(--bg);
+		color: var(--fg);
+		font-family:
+			-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial,
+			'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+		font-size: 16px;
+		line-height: 1.65;
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	a {
+		color: var(--accent);
+		text-decoration: none;
+	}
+
+	a:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+
+	::selection {
+		background: #dbe4ff;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		* {
+			transition: none !important;
+			animation: none !important;
+		}
 	}
 </style>

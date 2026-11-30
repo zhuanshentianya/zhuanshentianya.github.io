@@ -1,46 +1,46 @@
-# Astro Starter Kit: Basics
+# zhuanshentianya.github.io
 
-```sh
-npm create astro@latest -- --template basics
-```
+Personal homepage of Haosen Zhang — an Astro site deployed to GitHub Pages.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Live at <https://zhuanshentianya.github.io>.
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Structure
 
 ```text
 /
-├── public/
-│   └── favicon.svg
+├── public/favicon.svg
 ├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
+│   ├── data/profile.ts   ← all page content lives here
+│   ├── layouts/Layout.astro  ← <head>, global styles, design tokens
+│   └── pages/index.astro     ← markup and section styles
 └── package.json
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Editing content
 
-## 🧞 Commands
+Everything the page displays — name, role, about text, education, projects,
+skills links — comes from [`src/data/profile.ts`](src/data/profile.ts).
+Fields left empty (``''`` or `[]`) are simply not rendered, so you can fill them
+in gradually.
 
-All commands are run from the root of the project, from a terminal:
+- `email` — set it to make the Email link appear.
+- `education[].degree` / `period` — replace the `Undergraduate` placeholder.
+- `projects` — the two entries are placeholders; add real ones, set `href`
+  to a repo or live demo to make the card clickable.
+- `skills` — empty by default, so the Skills section is hidden until you add
+  groups.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Commands
 
-## 👀 Want to learn more?
+| Command           | Action                                       |
+| :---------------- | :------------------------------------------- |
+| `npm install`     | Install dependencies                         |
+| `npm run dev`     | Dev server at `localhost:4321`               |
+| `npm run build`   | Build to `./dist/`                           |
+| `npm run preview` | Preview the production build locally         |
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Deploy
+
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the site
+and publishes it with GitHub Actions Pages. Enable it once under
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
