@@ -5,6 +5,7 @@ const title = `${profile.name} — ${profile.role}`;
 // 站点部署在 project page 子路径下，静态资源必须带 base 前缀
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const faviconHref = `${base}/favicon.svg`;
+const fontHref = `${base}/fonts/nunito-latin.woff2`;
 ---
 
 <!doctype html>
@@ -14,8 +15,9 @@ const faviconHref = `${base}/favicon.svg`;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={siteDescription} />
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content="#f6f7fc" />
 		<link rel="icon" type="image/svg+xml" href={faviconHref} />
+		<link rel="preload" as="font" type="font/woff2" href={fontHref} crossorigin />
 		<meta property="og:type" content="profile" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={siteDescription} />
@@ -28,14 +30,45 @@ const faviconHref = `${base}/favicon.svg`;
 </html>
 
 <style is:global>
+	/* 圆体：Nunito 可变字重，自托管，失败时回退到系统圆体/SF */
+	@font-face {
+		font-family: 'Nunito';
+		font-style: normal;
+		font-weight: 400 800;
+		font-display: swap;
+		src: url('/fonts/nunito-latin.woff2') format('woff2');
+		unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+			U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+			U+FEFF, U+FFFD;
+	}
+
+	@font-face {
+		font-family: 'Nunito';
+		font-style: normal;
+		font-weight: 400 800;
+		font-display: swap;
+		src: url('/fonts/nunito-latin-ext.woff2') format('woff2');
+		unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+			U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
+			U+2113, U+2C60-2C7F, U+A720-A7FF;
+	}
+
 	:root {
-		--bg: #ffffff;
-		--fg: #14161a;
-		--muted: #616772;
-		--line: #e6e8ec;
-		--accent: #2455e6;
-		--radius: 12px;
-		--measure: 672px;
+		--bg: #f6f7fc;
+		--fg: #1b1e27;
+		--muted: #5c6474;
+		--accent: #4b5cf6;
+		--accent-soft: #e8ebff;
+		--line: rgb(23 30 59 / 8%);
+		--radius: 18px;
+		--measure: 700px;
+
+		/* 玻璃材质 */
+		--glass-bg: linear-gradient(180deg, rgb(255 255 255 / 62%), rgb(255 255 255 / 34%));
+		--glass-border: rgb(255 255 255 / 72%);
+		--glass-blur: saturate(190%) blur(20px);
+		--glass-shadow: 0 12px 32px -14px rgb(31 41 90 / 22%), inset 0 1px 0 rgb(255 255 255 / 90%);
+		--glass-shadow-hover: 0 18px 40px -16px rgb(31 41 90 / 28%), inset 0 1px 0 rgb(255 255 255 / 95%);
 	}
 
 	*,
@@ -46,45 +79,79 @@ const faviconHref = `${base}/favicon.svg`;
 
 	html {
 		-webkit-text-size-adjust: 100%;
+		scroll-behavior: smooth;
 	}
 
 	body {
+		min-height: 100vh;
 		margin: 0;
-		background: var(--bg);
 		color: var(--fg);
 		font-family:
-			-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial,
+			'Nunito', ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI',
 			'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 		font-size: 16px;
-		line-height: 1.65;
+		line-height: 1.68;
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
+
+		/* 柔和渐变底 + 几团色晕，形成玻璃背后的“光源” */
+		background:
+			radial-gradient(760px 520px at 12% 4%, rgb(205 217 255 / 78%) 0%, transparent 62%),
+			radial-gradient(680px 520px at 88% 10%, rgb(255 214 234 / 62%) 0%, transparent 60%),
+			radial-gradient(820px 620px at 72% 92%, rgb(206 246 238 / 70%) 0%, transparent 62%),
+			radial-gradient(620px 460px at 6% 78%, rgb(226 217 255 / 60%) 0%, transparent 60%),
+			radial-gradient(680px 500px at 55% 32%, rgb(198 212 255 / 55%) 0%, transparent 66%),
+			radial-gradient(600px 470px at 44% 74%, rgb(212 240 246 / 58%) 0%, transparent 66%),
+			linear-gradient(180deg, #fbfcff 0%, #f2f4fb 100%);
+		background-attachment: fixed;
+		background-repeat: no-repeat;
 	}
 
 	a {
 		color: var(--accent);
 		text-decoration: none;
+		transition: color 0.18s ease;
 	}
 
 	a:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
+		color: #3546e0;
 	}
 
 	a:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 999px;
 	}
 
 	::selection {
-		background: #dbe4ff;
+		background: #dfe4ff;
+	}
+
+	/* 供页面复用的玻璃面板 */
+	.glass {
+		background: var(--glass-bg);
+		border: 1px solid var(--glass-border);
+		border-radius: var(--radius);
+		box-shadow: var(--glass-shadow);
+		-webkit-backdrop-filter: var(--glass-blur);
+		backdrop-filter: var(--glass-blur);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
 		* {
 			transition: none !important;
 			animation: none !important;
+		}
+	}
+
+	/* backdrop-filter 不可用时，保证面板仍然有底，不会变透明 */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		:root {
+			--glass-bg: rgb(255 255 255 / 88%);
 		}
 	}
 </style>
