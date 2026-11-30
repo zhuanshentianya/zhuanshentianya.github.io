@@ -2,7 +2,8 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const notes = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
+	// 笔记正文就在仓库根的 notes/ 下，写作时只需要碰这个目录
+	loader: glob({ pattern: ['*.md', '!README.md'], base: './notes' }),
 	schema: z.object({
 		title: z.string(),
 		/** 排序用，按讲义顺序 1..n */

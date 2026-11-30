@@ -13,7 +13,6 @@ Live at <https://zhuanshentianya.github.io>.
 │   └── fonts/                     ← self-hosted Nunito (variable)
 ├── src
 │   ├── content.config.ts          ← notes collection schema
-│   ├── content/notes/*.md         ← 笔记正文，一章一个文件
 │   ├── data/profile.ts            ← homepage content lives here
 │   ├── layouts/
 │   │   ├── Layout.astro           ← <head>, global styles, design tokens
@@ -21,6 +20,7 @@ Live at <https://zhuanshentianya.github.io>.
 │   └── pages/
 │       ├── index.astro            ← homepage
 │       └── notes/                 ← /notes 目录页 + /notes/[slug] 章节页
+├── notes/                         ← 笔记正文，一章一个 .md（写作只需碰这里）
 ├── materials/                     ← 写笔记用的参考资料（见其中 README）
 └── package.json
 ```
@@ -28,9 +28,9 @@ Live at <https://zhuanshentianya.github.io>.
 ## Notes
 
 `/notes` 是一份 MIT 6.S184《An Introduction to Flow Matching and Diffusion Models》的
-逐章笔记，正文在 `src/content/notes/*.md`，数学公式由 KaTeX 在构建时静态渲染。
+逐章笔记，正文在仓库根的 `notes/*.md`，数学公式由 KaTeX 在构建时静态渲染。
 
-新增一章：在 `src/content/notes/` 下建一个 `.md`，frontmatter 填 `title` / `order` /
+新增一章：在 `notes/` 下建一个 `.md`，frontmatter 填 `title` / `order` /
 `pages` / `summary` / `kind` / `status` 即可，目录、侧栏、上下章导航都会自动更新。
 写作流程与材料索引见 [`materials/README.md`](materials/README.md)。
 

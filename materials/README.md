@@ -31,7 +31,7 @@ materials/
 
 ## 写作流程
 
-1. 正文在 `src/content/notes/*.md`，一章一个文件，文件名即 URL（`/notes/03-flow-matching/`）。
+1. 正文在仓库根的 `notes/*.md`，一章一个文件，文件名即 URL（`/notes/03-flow-matching/`）。
 2. 每篇头部是 frontmatter，改 `status` 即可在目录页显示进度：
 
    ```yaml
